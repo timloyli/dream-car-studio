@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0c0f" />
+  <title>DREAM CAR · 精工车库 | STUDIO 04</title>
+  <style>
+    :root { --orange:#ff8a2a; --orange-soft:rgba(255,138,42,.16); --line:rgba(255,255,255,.09); --text:#eaf0f7; --muted:#93a0af; }
+    * { box-sizing:border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#05070a; color:var(--text); font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+    button, input { font:inherit; } button { color:inherit; }
+    button:focus-visible, input:focus-visible { outline:2px solid rgba(255,154,61,.75); outline-offset:2px; }
+    .app { min-width:1180px; height:100vh; display:flex; flex-direction:column; background:#05070a; }
+
+    .topbar { flex:0 0 68px; position:relative; z-index:30; display:flex; align-items:center; justify-content:space-between; padding:0 22px; border-bottom:1px solid rgba(255,255,255,.07); background:rgba(8,11,16,.92); backdrop-filter:blur(18px); }
+    .brand { display:flex; align-items:center; gap:11px; min-width:230px; }
+    .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:radial-gradient(circle at 35% 25%,#ffb35c,#f47721 58%,#8a3b0c); box-shadow:0 8px 24px rgba(244,119,33,.28); }
+    .brand-mark svg { width:22px; height:22px; }
+    .brand-cn { font-size:14px; font-weight:900; letter-spacing:.12em; }
+    .brand-en { margin-top:3px; color:#758190; font-size:8px; letter-spacing:.22em; }
+    .nav { position:absolute; left:50%; transform:translateX(-50%); display:flex; gap:3px; padding:4px; border:1px solid rgba(255,255,255,.08); border-radius:999px; background:rgba(13,18,25,.72); }
+    .tab { border:0; background:transparent; padding:7px 15px 6px; border-radius:999px; color:#8d98a7; cursor:pointer; font-size:13px; line-height:1.1; white-space:nowrap; transition:.2s; }
+    .tab small { display:block; margin-top:3px; font-size:8px; letter-spacing:.13em; opacity:.62; }
+    .tab:hover { color:#fff; background:rgba(255,255,255,.05); }
+    .tab.active { color:#ffb366; background:var(--orange-soft); box-shadow:inset 0 0 0 1px rgba(255,154,61,.3); }
+    .top-actions { display:flex; gap:8px; min-width:230px; justify-content:flex-end; align-items:center; }
+    .model-badge { font-size:11px; color:#ffb366; border:1px solid rgba(255,154,61,.3); background:rgba(255,138,42,.1); padding:5px 10px; border-radius:999px; white-space:nowrap; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; border-radius:10px; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.055); cursor:pointer; }
+    .icon-btn:hover { background:rgba(255,255,255,.12); }
+    .icon-btn svg { width:17px; height:17px; }
+
+    .stage { position:relative; flex:1; min-height:0; overflow:hidden; background:radial-gradient(circle at 50% 42%,#18222e 0%,#090d13 47%,#040609 100%); transition:background .45s; }
+    .stage[data-env="day"] { background:radial-gradient(circle at 50% 34%,#e6f0fa,#a8b9cc 48%,#66758a); }
+    .stage[data-env="dusk"] { background:radial-gradient(circle at 50% 38%,#6b4d3b,#20293a 52%,#07090d); }
+    #threeContainer { position:absolute; inset:0; z-index:2; }
+    #threeContainer canvas { display:block; width:100%; height:100%; }
+    .stage::after { content:""; position:absolute; inset:0; z-index:3; pointer-events:none; background:radial-gradient(circle at 50% 48%,transparent 45%,rgba(0,0,0,.38)); }
+
+    .loading { position:absolute; inset:0; z-index:20; display:grid; align-content:center; justify-items:center; gap:14px; background:radial-gradient(circle,#101821,#05070a 70%); transition:opacity .35s; }
+    .loading.hide { opacity:0; pointer-events:none; }
+    .spinner { width:42px; height:42px; border-radius:50%; border:3px solid rgba(255,255,255,.12); border-top-color:var(--orange); animation:spin 1s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading strong { font-size:16px; } .loading span { color:var(--muted); font-size:12px; }
+    .progress { width:220px; height:4px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; }
+    .progress i { display:block; width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffb04d,#f47721); transition:width .2s; }
+
+    .caption { position:absolute; left:50%; top:82px; transform:translateX(-50%); z-index:4; margin:0; font-size:22px; font-weight:900; letter-spacing:.04em; white-space:nowrap; text-shadow:0 3px 18px #000,0 1px 2px #000; pointer-events:none; }
+    .gesture-hint { position:absolute; left:22px; bottom:22px; z-index:5; color:rgba(220,230,242,.55); font-size:11px; }
+
+    .panel { position:absolute; top:18px; z-index:10; width:248px; border:1px solid var(--line); border-radius:15px; background:linear-gradient(180deg,rgba(14,19,27,.93),rgba(7,10,15,.88)); box-shadow:0 22px 60px rgba(0,0,0,.38); backdrop-filter:blur(18px); overflow:hidden; }
+    .panel-right { right:18px; width:286px; }
+    .panel[hidden] { display:none; }
+    .panel-header { display:flex; justify-content:space-between; gap:10px; padding:14px 14px 11px; border-bottom:1px solid rgba(255,255,255,.07); }
+    .panel-eyebrow { color:#718092; font-size:9px; font-weight:800; letter-spacing:.18em; margin-bottom:4px; }
+    .panel-title { font-size:15px; font-weight:850; }
+    .collapse-btn { border:0; background:transparent; color:#7f8b9a; font-size:11px; cursor:pointer; }
+    .panel.collapsed .panel-body { display:none; }
+    .panel-body { max-height:calc(100vh - 200px); overflow-y:auto; }
+    .part-list { padding:8px; }
+    .part-item { width:100%; display:grid; grid-template-columns:27px 1fr auto; gap:8px; align-items:center; margin-bottom:3px; padding:9px 8px; border:1px solid transparent; border-radius:10px; background:transparent; text-align:left; cursor:pointer; color:#aab5c2; }
+    .part-item:hover { background:rgba(255,255,255,.055); color:#fff; }
+    .part-item.active { color:#fff; border-color:rgba(255,154,61,.34); background:linear-gradient(90deg,rgba(255,138,42,.22),rgba(255,138,42,.035)); }
+    .part-num { font-size:10px; color:#657181; font-weight:800; }
+    .part-cn { display:block; font-size:13px; font-weight:700; }
+    .part-en { display:block; margin-top:2px; font-size:8px; letter-spacing:.12em; color:#687586; }
+    .part-item.active .part-num,.part-item.active .part-en { color:#ffb15c; }
+    .part-arrow { opacity:0; color:#ffad5c; } .part-item.active .part-arrow { opacity:1; }
+    .panel-section { padding:12px 14px 13px; border-top:1px solid rgba(255,255,255,.07); }
+    .section-label { display:flex; justify-content:space-between; margin-bottom:10px; color:#8f9bad; font-size:11px; font-weight:700; }
+    .section-label span:last-child { color:#657181; font-size:10px; }
+
+    .garage { display:grid; gap:7px; }
+    .garage-btn { display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:11px; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.04); cursor:pointer; text-align:left; transition:.18s; }
+    .garage-btn:hover { background:rgba(255,255,255,.09); }
+    .garage-btn.active { border-color:rgba(255,154,61,.5); background:linear-gradient(90deg,rgba(255,138,42,.2),rgba(255,138,42,.04)); }
+    .garage-ico { width:34px; height:24px; flex:0 0 auto; border-radius:6px; display:grid; place-items:center; background:rgba(255,255,255,.07); }
+    .garage-ico svg { width:26px; height:16px; }
+    .garage-btn.active .garage-ico { background:rgba(255,138,42,.25); }
+    .garage-name { font-size:12px; font-weight:700; color:#dfe6ee; }
+    .garage-en { font-size:8px; letter-spacing:.1em; color:#6f7c8d; margin-top:2px; }
+    .garage-btn.active .garage-name { color:#ffc078; }
+
+    .swatch-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+    .swatch { aspect-ratio:1; border-radius:8px; border:2px solid rgba(255,255,255,.13); background:var(--c); cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
+    .swatch.active { border-color:#ff9a3d; box-shadow:0 0 0 2px rgba(255,154,61,.18); }
+    .custom-color { display:flex; align-items:center; gap:9px; margin-top:11px; color:#9ba7b6; font-size:11px; }
+    .custom-color input { width:34px; height:27px; padding:0; border:1px solid rgba(255,255,255,.14); border-radius:7px; background:transparent; cursor:pointer; }
+    .segment { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; padding:3px; border-radius:10px; background:rgba(255,255,255,.06); }
+    .segment button { border:0; border-radius:7px; padding:7px 5px; background:transparent; color:#98a4b3; font-size:11px; cursor:pointer; white-space:nowrap; }
+    .segment button.active { color:#fff; background:#2c3541; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+    .slider-row { margin:12px 0 2px; }
+    .slider-head { display:flex; justify-content:space-between; margin-bottom:7px; color:#98a4b3; font-size:11px; }
+    .slider-head output { color:#d7dee8; }
+    input[type="range"] { width:100%; height:4px; margin:0; appearance:none; border-radius:999px; background:linear-gradient(90deg,#ff8a2a var(--fill,70%),rgba(255,255,255,.14) var(--fill,70%)); cursor:pointer; }
+    input[type="range"]::-webkit-slider-thumb { appearance:none; width:14px; height:14px; border-radius:50%; background:#fff; border:3px solid #ff8a2a; }
+    .switch-row { display:flex; justify-content:space-between; gap:12px; color:#c3ccd8; font-size:12px; }
+    .switch-row small { display:block; margin-top:3px; color:#6f7c8d; font-size:10px; }
+    .switch { width:38px; height:21px; padding:0; border:0; border-radius:999px; background:#3a4450; position:relative; cursor:pointer; flex:0 0 auto; }
+    .switch span { position:absolute; top:3px; left:3px; width:15px; height:15px; border-radius:50%; background:#fff; transition:.2s; }
+    .switch[aria-checked="true"] { background:linear-gradient(135deg,#ff9b3d,#f47721); }
+    .switch[aria-checked="true"] span { transform:translateX(17px); }
+    .view-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .mini-btn { height:31px; border-radius:9px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.055); color:#c6d0dc; font-size:11px; cursor:pointer; }
+    .mini-btn:hover,.mini-btn.active { border-color:rgba(255,154,61,.55); background:rgba(255,138,42,.14); color:#ffc078; }
+
+    .part-card { position:absolute; left:282px; bottom:94px; width:292px; z-index:11; display:none; padding:14px 15px; border-radius:15px; border:1px solid rgba(255,154,61,.28); background:rgba(9,13,19,.92); box-shadow:0 20px 50px rgba(0,0,0,.45); backdrop-filter:blur(18px); }
+    .part-card.show { display:block; animation:cardIn .22s ease; }
+    @keyframes cardIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .part-card .eyebrow { color:#ffad5c; font-size:9px; font-weight:900; letter-spacing:.18em; }
+    .part-card h3 { margin:5px 0 7px; font-size:17px; }
+    .part-card p { margin:0; color:#aab5c2; font-size:12px; line-height:1.65; }
+    .card-actions { display:flex; gap:8px; margin-top:11px; }
+    .card-action { border:1px solid rgba(255,154,61,.38); background:rgba(255,138,42,.15); color:#ffc078; border-radius:9px; padding:7px 10px; font-size:11px; cursor:pointer; }
+    .card-action.ghost { border-color:rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#c7d0dc; }
+
+    .controlbar { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:12; display:flex; align-items:center; gap:9px; max-width:calc(100% - 620px); padding:10px 12px; border-radius:15px; border:1px solid rgba(255,255,255,.1); background:rgba(8,11,16,.88); box-shadow:0 18px 50px rgba(0,0,0,.42); backdrop-filter:blur(18px); white-space:nowrap; }
+    .ctrl-btn { height:34px; padding:0 12px; display:inline-flex; align-items:center; border-radius:9px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.055); font-size:12px; cursor:pointer; }
+    .ctrl-btn:hover { background:rgba(255,255,255,.12); }
+    .ctrl-btn.primary { border-color:transparent; color:#1b1006; font-weight:900; background:linear-gradient(135deg,#ffb04d,#f47721); }
+    .ctrl-btn.active { color:#ffc078; border-color:rgba(255,154,61,.62); background:rgba(255,138,42,.16); }
+    .explode-control { display:flex; align-items:center; gap:8px; color:#93a0af; font-size:11px; }
+    .explode-control input { width:112px; } .explode-control output { width:34px; }
+    .divider { width:1px; height:24px; background:rgba(255,255,255,.1); }
+    .env-segment { display:grid; grid-auto-flow:column; gap:2px; padding:3px; border-radius:9px; background:rgba(255,255,255,.055); }
+    .env-segment button { border:0; border-radius:7px; padding:5px 9px; background:transparent; color:#93a0af; font-size:11px; cursor:pointer; }
+    .env-segment button.active { color:#fff; background:#2c3541; }
+
+    .toast { position:absolute; left:50%; top:84px; transform:translateX(-50%) translateY(-8px); z-index:50; padding:9px 14px; border-radius:999px; border:1px solid rgba(255,154,61,.3); background:rgba(10,14,20,.92); color:#ffd2a1; font-size:12px; opacity:0; pointer-events:none; transition:.25s; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .app.cinema .topbar,.app.cinema .panel,.app.cinema .part-card,.app.cinema .caption,.app.cinema .gesture-hint { opacity:0; pointer-events:none; }
+    .app.cinema .controlbar { opacity:.34; } .app.cinema .controlbar:hover { opacity:1; }
+    @media (max-height:760px) { .panel { top:12px; } .caption { top:72px; font-size:19px; } .controlbar,.gesture-hint { bottom:12px; } .part-card { bottom:82px; } }
+  /* 影棚默认不盖住车辆；只在分解、定制和内饰时显示对应面板。 */
+.app {min-width:0;height:100vh;height:100dvh;--glass:rgba(12,16,22,.82);--gap:18px}
+.stage::after{background:radial-gradient(ellipse at 50% 50%,transparent 53%,rgba(1,4,10,.24) 110%)}
+.topbar{flex-basis:62px;background:#0c0f14}.top-actions,.brand{min-width:0}.brand-cn{font-style:italic;letter-spacing:.15em}
+button{touch-action:manipulation}#threeContainer{touch-action:none;user-select:none}
+.garage{position:absolute;z-index:8;top:20px;left:50%;transform:translateX(-50%);display:flex;gap:2px;background:var(--glass);border-radius:14px;padding:4px;border:1px solid var(--line);backdrop-filter:blur(15px)}
+.garage-btn{width:auto;padding:8px 17px;text-align:center;border-color:transparent;background:none;white-space:nowrap;border-radius:10px}
+.garage-ico{display:none}.garage-en{display:block;margin-top:4px;font-size:8px}.garage-name{font-size:13px}.garage-btn.active .garage-en{color:#db965c}
+.caption{top:104px;font:italic 900 clamp(22px,3.4vw,56px)/1 system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.86);text-shadow:none}
+[data-env=day] .caption{color:#2f3c51}.stage:not([data-view=showcase]) .caption{display:none}
+.panel-left{left:var(--gap);width:212px}.panel-right{right:var(--gap);width:260px}.panel{background:var(--glass);top:var(--gap)}
+.panel-body{max-height:calc(100dvh - 238px);scrollbar-width:thin;scrollbar-color:#475160 transparent}
+.part-card{bottom:96px;left:246px;max-width:calc(100% - 40px)}.controlbar{max-width:calc(100% - 32px);bottom:24px;padding:8px;gap:7px;background:var(--glass)}
+.ctrl-btn{padding:0 11px}.gesture-hint{bottom:40px;left:24px;text-shadow:0 1px 4px #000}.explode-control{display:none}
+[data-view=explode] .explode-control{display:flex}[data-view=cockpit] :is(#autoBtn,#explodeBtn,.divider){display:none}
+#quick{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);display:flex;gap:3px;background:var(--glass);padding:3px;border-radius:999px;z-index:7;white-space:nowrap;border:1px solid var(--line)}
+#quick button{font-size:12px;cursor:pointer;border:none;background:none;padding:7px 16px;color:#c4ccd9;border-radius:999px}
+#quick .active,#quick button:hover{color:white;background:#414954}#quick .active{color:#ffc385;background:rgba(244,137,42,.17)}
+[data-view=cockpit] #quick,[data-view=explode] #quick,#exitCinema{display:none}
+.app.cinema .topbar,.app.cinema :is(#quick,.garage,.controlbar,.part-card,.panel,.caption,.gesture-hint){display:none}
+.app.cinema #exitCinema{display:block;position:absolute;top:16px;right:16px;z-index:10;background:#1016209c;color:#dcdfe5;opacity:.63}
+.loading{z-index:29}.toast{top:90px;white-space:nowrap}#retry:not([hidden]){display:block;background:#52321c}
+.swatch{border-radius:50%;background:linear-gradient(145deg,#ffffff60,transparent 42%,#0004 90%),var(--c)}
+@media(max-height:740px){.caption{top:91px;font-size:26px}#quick{bottom:80px}.garage{top:12px}.garage-btn{padding:5px 12px}.controlbar{bottom:19px}}
+@media(max-width:1150px){.gesture-hint,.brand-en{display:none}.app{--gap:10px}.nav .tab{padding:6px 11px}.garage-btn{padding:6px 12px}.panel-left{width:192px}.panel-right{width:226px}.part-card{left:215px}}
+@media(max-width:1000px){
+  .topbar{padding:0 12px;flex-basis:52px}.brand-mark{height:29px;width:29px}.brand-cn{font-size:12px}.nav .tab{font-size:12px;padding:6px 9px}.tab small,.model-badge{display:none}
+  .garage{top:12px}.garage-name{font-size:12px}.garage-en{font-size:7px}.caption{top:88px;font-size:clamp(21px,4vw,32px)}
+  .panel{top:auto;bottom:84px;max-width:440px;width:calc(100% - 24px);left:50%;right:auto;transform:translateX(-50%);border-radius:15px}
+  .panel-header{padding:8px 13px;align-items:center}.panel-title{font-size:13px}.panel-eyebrow{display:none}.panel-body{max-height:min(26dvh,210px)}.panel-section{padding:10px 13px}
+  .stage[data-view=configure] .panel-left,.stage[data-view=cockpit] .panel-left{display:none}
+  .stage:not([data-view=showcase]) #quick{display:none}.stage[data-view=explode] .panel-body{max-height:18dvh}.stage[data-view=explode] .part-list{display:grid;grid-template-columns:1fr 1fr}
+  .part-item{grid-template-columns:22px 1fr auto;padding:6px 4px}.part-card{left:50%;margin-left:-146px;bottom:110px}
+  .ctrl-btn{font-size:11px;padding:0 7px}.env-segment button{font-size:11px;padding:6px 7px}.controlbar{gap:4px;max-width:calc(100% - 12px);bottom:22px;padding:6px}.divider{display:none}
+  #quick button{padding:7px 13px}.explode-control input{width:85px}.explode-control{gap:4px}.swatch-grid{grid-template-columns:repeat(6,minmax(0,38px));justify-content:space-between}.swatch{max-width:38px;width:100%}
+}
+@media(max-width:690px) and (min-height:501px){
+  .topbar{flex:0 0 92px;align-items:flex-start;padding:10px 12px 0}.brand{gap:8px}.model-badge{display:block;font-size:10px}.top-actions{gap:6px}.icon-btn{width:30px;height:30px}
+  .nav{width:calc(100% - 24px);bottom:8px;padding:3px;gap:1px}.nav .tab{flex:1;padding:7px 1px;font-size:12px}
+  .garage{top:12px;gap:2px;width:calc(100% - 28px);max-width:420px}.garage-btn{flex:1;min-width:0;padding:7px 1px;justify-content:center}.garage-en{font-size:7px;letter-spacing:.02em}
+  .caption{font-size:clamp(18px,5.3vw,28px);top:clamp(85px,13vh,135px);letter-spacing:.1em}
+  .controlbar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;bottom:max(26px,env(safe-area-inset-bottom));width:calc(100% - 22px);max-width:460px;padding:7px}
+  .ctrl-btn{justify-content:center;padding:0 3px;height:33px;font-size:11px}.env-segment{grid-row:1;grid-column:1/-1}.env-segment button{font-size:12px;padding:6px}
+  .explode-control{grid-column:1/-1;grid-row:2;justify-content:center;margin:5px 0}.explode-control input{width:55%}
+  [data-view=cockpit] .controlbar{grid-template-columns:repeat(3,1fr)}.panel{bottom:127px}.stage[data-view=explode] .panel{bottom:155px}
+  .panel-body{max-height:clamp(105px,23dvh,210px)}.panel-header{padding:7px 13px}#quick{bottom:133px}.part-card{bottom:165px}#exitCinema{padding:0 10px}
+}
+@media(max-height:500px){
+  .topbar{flex:0 0 42px;padding:0 7px}.nav{padding:2px}.nav .tab{font-size:10px;padding:6px}.brand-mark,.brand-en,.model-badge,.garage-en,.gesture-hint,.caption,.tab small{display:none}.icon-btn{width:28px;height:28px}
+  .garage{top:6px;padding:2px}.garage-btn{padding:4px 10px}.garage-name{font-size:11px}.controlbar{bottom:5px;gap:3px;padding:3px}.ctrl-btn{height:27px;font-size:10px}.env-segment button{font-size:10px;padding:4px}.divider{display:none}
+  #quick{flex-direction:column;bottom:auto;left:10px;top:50%;transform:translateY(-50%);border-radius:15px}#quick button{font-size:11px;padding:6px 9px}
+  .stage:not([data-view=showcase]) #quick,.stage[data-view=configure] .panel-left,.stage[data-view=cockpit] .panel-left{display:none}
+  .panel{width:31%;max-width:255px;transform:none;right:8px;left:auto;top:8px;bottom:auto}.panel-body,.stage[data-view=explode] .panel-body{max-height:calc(100dvh - 144px)}.part-card{bottom:50px}.stage:not([data-view=showcase]) .garage{left:33%}.explode-control input{width:64px}
+}
+@media(max-width:600px) and (max-height:500px){.brand{display:none}.nav{left:8px;transform:none}.controlbar{max-width:98%;overflow:auto}.ctrl-btn{flex-shrink:0}.garage-btn{padding-inline:6px}}
+@media(max-width:365px) and (min-height:501px){.model-badge{display:none}.garage-en{display:none}.ctrl-btn{font-size:10px}.part-card{left:50%;margin-left:0;transform:translateX(-50%);animation:none}}
+button[hidden],.spinner[hidden]{display:none}
+
+/* Studio edition: matte charcoal UI; keep the viewfinder clear. */
+.app{--glass:rgba(16,17,21,.88);--line:#ffffff20;--orange:#ffae60}
+.topbar{background:#0c0d10}.nav{background:#18191d;border-radius:13px}.nav .tab{border-radius:10px}
+.brand-mark{box-shadow:none}.garage{border-color:#ffffff19;padding:3px;top:16px}.garage-btn{border:1px solid transparent}
+.garage-btn.active{box-shadow:none;background:#ffffff0f;border-color:#ffffff24}.garage-btn.active .garage-name{color:#ffbb7e}
+.garage-en{color:#9d9fa8}.caption{top:88px;font:italic 800 clamp(22px,2.65vw,43px)/1.1 system-ui;letter-spacing:.115em;color:#f6f5f3}
+.stage::after{background:radial-gradient(ellipse at 50% 51%,transparent 60%,#0002 112%)}
+.controlbar{border-color:var(--line);box-shadow:0 10px 27px #0002}.env-segment button.active{background:#44464d}
+#qualityBtn,#tourControls button{font-weight:600;font-size:12px;color:#ecebf0;cursor:pointer;border:1px solid var(--line);background:#ffffff09;border-radius:9px;padding:0 11px;min-height:35px}
+#qualityBtn{display:flex;align-items:center;gap:6px;white-space:nowrap}#qualityBtn svg{color:#ffb46c}#qualityBtn[data-grade=fine]{border-color:#ffae6070;color:#ffc285}
+#quick{border-radius:13px}#quick button{border-radius:10px}#quick #tourBtn{display:inline-flex;gap:5px;align-items:center;justify-content:center;color:#ffbb7e;background:#ffac5c18;font-weight:700}
+.stage:not([data-view=showcase]) #tourBtn{display:none!important}
+#tourControls:not([hidden]){display:flex;align-items:center;position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#101115bb;backdrop-filter:blur(12px);padding:5px 6px 5px 15px;border:1px solid var(--line);border-radius:14px;z-index:16;gap:6px;white-space:nowrap}
+#tourTitle{color:#ffbf85;font-size:12px;font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+.app.cinema #exitCinema{opacity:.88;padding:0 13px;min-height:35px}
+@media(max-width:1240px){.model-badge,.gesture-hint{display:none}.topbar{padding-inline:14px}.brand,.top-actions{min-width:0}.nav .tab{padding-inline:10px}}
+@media(max-width:1000px){.topbar{padding-inline:10px}.top-actions{gap:5px}#qualityBtn{padding-inline:8px;font-size:11px}.garage{top:10px}.caption{top:79px}.garage-btn{padding-inline:10px}.controlbar{overflow-x:auto;scrollbar-width:none}.controlbar>*{flex-shrink:0}}
+@media(max-width:750px){.nav .tab{padding-inline:7px}.brand-cn{letter-spacing:.08em}.brand-mark{display:none}.garage-btn{padding-inline:2px}}
+@media(max-width:690px) and (min-height:501px){.caption{top:clamp(79px,12vh,122px);font-size:clamp(17px,5vw,26px)}.brand-mark{display:grid}.brand{padding-top:2px}.controlbar{gap:4px}.env-segment button{padding-block:7px}.env-segment{width:100%}#quick button{font-size:12px;padding:9px clamp(7px,2.65vw,14px)}#quick{bottom:131px}#qualityBtn{min-height:31px}.model-badge{display:none}.garage-name{font-size:11px}.toast{font-size:11px;top:75px}#tourControls button{min-height:40px}}
+@media(max-height:500px){.garage{top:5px;padding:2px}.garage-btn{padding:4px 10px}#qualityBtn{min-height:28px;font-size:10px}#quick #tourBtn{padding-inline:5px}.controlbar{bottom:6px}#tourControls:not([hidden]){bottom:9px}#tourControls button{min-height:28px}.toast{top:44px;font-size:11px}}
+@media(max-width:670px) and (max-height:500px){.brand{display:none}.nav{left:7px;transform:none}.controlbar{justify-content:flex-start}.top-actions{margin-left:auto}}
+@media(max-width:365px){#quick button{font-size:11px;padding-inline:6px}.ctrl-btn{font-size:10px}.garage-name{font-size:10px}.brand-cn{font-size:11px}#qualityBtn svg{display:none}}
+@media(max-width:690px) and (min-height:501px){#quick{width:calc(100% - 22px);max-width:460px;display:grid;grid-template-columns:repeat(6,1fr) 1.3fr;gap:1px}#quick button{font-size:clamp(11px,3.1vw,13px);padding-inline:1px;min-height:34px;min-width:0}#tourBtn svg{width:9px}}
+@media(max-height:370px){#quick{gap:1px}#quick button{padding-block:4px;font-size:10px}}
+.stage:not([data-view=showcase]) #featureBtn{display:none}
+@media(max-width:690px) and (min-height:501px){#quick{grid-template-columns:repeat(7,minmax(0,1fr)) 1.26fr}}
+@media(max-width:365px){#tourBtn svg{display:none}}
+@media(max-height:500px){#quick button{padding-block:5px}}
+@media(max-height:355px){#quick button{padding-block:3px}}
+
+/* ===== Studio 04 hero + letterbox ===== */
+.hero{position:absolute;left:30px;bottom:138px;z-index:6;pointer-events:none;max-width:min(560px,72vw);
+  text-shadow:0 2px 22px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.8);opacity:0}
+.hero.in{animation:heroIn .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.stage:not([data-view=showcase]) .hero{display:none}
+.app.cinema .hero{bottom:calc(7vh + 26px)}
+.hero-eyebrow{color:#ffb46c;font-size:11px;font-weight:800;letter-spacing:.34em;margin-bottom:8px}
+.hero-eyebrow::before{content:"";display:inline-block;width:34px;height:2px;background:linear-gradient(90deg,#ff8a2a,transparent);
+  vertical-align:middle;margin-right:12px}
+.hero-name{margin:0;font:italic 900 clamp(38px,5.2vw,76px)/1.02 system-ui,sans-serif;letter-spacing:.02em;color:#f7f5f2}
+.hero-engine{margin-top:9px;color:#c8d2de;font-size:14px;letter-spacing:.14em}
+.hero-specs{display:flex;gap:0;margin-top:20px}
+.spec{padding:2px 20px 2px 0;margin-right:20px;border-right:1px solid rgba(255,255,255,.18)}
+.spec:last-child{border-right:0;margin-right:0;padding-right:0}
+.spec strong{display:block;font:italic 800 clamp(24px,2.6vw,38px)/1 system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.spec strong small{font-size:.42em;font-style:normal;color:#ffb46c;margin-left:4px;letter-spacing:.08em}
+.spec>span{display:block;margin-top:6px;color:#93a0af;font-size:11px;letter-spacing:.18em}
+.caption{display:none}
+.letterbox{position:absolute;left:0;right:0;height:0;background:#000;z-index:9;transition:height .8s cubic-bezier(.6,0,.2,1);pointer-events:none}
+.letterbox.top{top:0}.letterbox.bottom{bottom:0}
+.app.cinema .letterbox{height:7vh}
+@media(max-width:1000px){.hero{left:20px;bottom:150px}.hero-name{font-size:clamp(32px,7vw,52px)}}
+@media(max-width:690px) and (min-height:501px){
+  .hero{left:16px;bottom:196px;max-width:calc(100vw - 32px)}
+  .hero-name{font-size:clamp(27px,8.4vw,38px)}
+  .hero-engine{font-size:11px;margin-top:6px}
+  .hero-specs{margin-top:13px}
+  .spec{padding-right:12px;margin-right:12px}
+  .spec strong{font-size:21px}
+  .spec>span{font-size:9px;letter-spacing:.1em}
+  .spec-torque{display:none}
+  .hero-eyebrow{font-size:9px;letter-spacing:.26em}
+}
+@media(max-height:500px){
+  .hero{left:16px;bottom:52px}
+  .hero-name{font-size:30px}.hero-engine{display:none}
+  .hero-specs{margin-top:9px}.spec strong{font-size:19px}.spec>span{font-size:9px}
+  .spec-torque{display:none}.hero-eyebrow{display:none}
+}
+
+.spec-torque{display:none}
+
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M4 15.5 5.4 10A2 2 0 0 1 7.3 8.6h9.4A2 2 0 0 1 18.6 10L20 15.5" stroke="#1b1006" stroke-width="2" stroke-linecap="round"/><path d="M3.5 15.5h17v3h-17z" fill="#1b1006"/><circle cx="7.2" cy="18.5" r="1.7" fill="#fff"/><circle cx="16.8" cy="18.5" r="1.7" fill="#fff"/></svg></div>
+      <div><div class="brand-cn">DREAM CAR</div><div class="brand-en">STUDIO &nbsp; / &nbsp; 04</div></div>
+    </div>
+    <nav class="nav">
+      <button class="tab active" data-view="showcase">车辆展示<small>SHOWCASE</small></button>
+      <button class="tab" data-view="explode">结构分解<small>EXPLODE</small></button>
+      <button class="tab" data-view="configure">私人定制<small>CONFIGURE</small></button>
+      <button class="tab" data-view="cockpit">内饰探索<small>COCKPIT</small></button>
+    </nav>
+    <div class="top-actions">
+      <span class="model-badge" id="modelBadge">法拉利 458</span>
+      <button id="qualityBtn" type="button" title="切换画质" aria-label="切换画质"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 7L6 2H14L18 7L10 18ZM2 7H18M6 2L10 7L14 2M10 7V18"/></svg><span>均衡</span></button>
+      <button class="icon-btn" id="resetBtn" title="重置" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="icon-btn" id="fullscreenBtn" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" data-env="studio">
+    <div id="threeContainer"></div>
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <strong id="loadingTitle">正在加载 3D 跑车模型</strong>
+      <span id="loadingText">Three.js · GLB · 拖拽旋转 / 滚轮缩放</span>
+      <div class="progress"><i id="progressBar"></i></div>
+      <button hidden id="retry" class="ctrl-btn">重新加载</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <p class="caption" id="caption">FERRARI 458</p>
+    <div class="letterbox top"></div><div class="letterbox bottom"></div>
+    <section class="hero" id="hero" aria-label="车辆参数">
+      <div class="hero-eyebrow">STUDIO 04 · 精工车库</div>
+      <h1 class="hero-name" id="heroName">FERRARI 458</h1>
+      <div class="hero-engine" id="heroEngine">4.5L V8 自然吸气</div>
+      <div class="hero-specs">
+        <div class="spec"><strong><span id="specPower">570</span><small>PS</small></strong><span>最大功率</span></div>
+        <div class="spec"><strong><span id="specAccel">3.4</span><small>s</small></strong><span>0–100 km/h</span></div>
+        <div class="spec"><strong><span id="specTop">325</span><small>km/h</small></strong><span>最高车速</span></div>
+        <div class="spec spec-torque"><strong id="heroTorque">540 N·m</strong><span>峰值扭矩</span></div>
+      </div>
+    </section>
+    <div class="garage" id="garage" aria-label="选择车辆"></div>
+    <div id="quick" role="group" aria-label="相机取景">
+      <button data-focus="hero">全车</button><button data-focus="front">前脸</button><button data-focus="side">侧面</button><button data-focus="rear">车尾</button><button data-focus="lamp">车灯</button><button data-focus="wheel">轮毂</button>
+      <button id="featureBtn" data-focus="feature">尾灯</button>
+      <button id="tourBtn" type="button" title="播放车库巡展"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1L15 8L3 15Z"/></svg>巡展</button>
+    </div>
+    <div class="gesture-hint">拖动旋转 · 双指或滚轮缩放</div>
+    <button id="exitCinema" class="ctrl-btn">退出电影模式</button>
+    <div id="tourControls" hidden>
+      <span id="tourTitle"></span><button type="button" id="pauseTour">暂停</button><button type="button" id="nextShot">下一镜</button>
+    </div>
+
+    <aside class="panel panel-left" id="leftExterior">
+      <div class="panel-header">
+        <div><div class="panel-eyebrow">EXTERIOR</div><div class="panel-title">外观部件</div></div>
+        <button class="collapse-btn" data-collapse="leftExterior">收起</button>
+      </div>
+      <div class="panel-body">
+        <div class="panel-section">
+          <div class="section-label"><span>部件目录</span><span>ANATOMY</span></div>
+          <div class="part-list" style="padding:0;">
+            <button class="part-item active" data-part="body"><span class="part-num">01</span><span><span class="part-cn">车身漆面</span><span class="part-en">BODY PAINT</span></span><span class="part-arrow">→</span></button>
+            <button class="part-item" data-part="glass"><span class="part-num">02</span><span><span class="part-cn">玻璃座舱</span><span class="part-en">GLASS</span></span><span class="part-arrow">→</span></button>
+            <button class="part-item" data-part="wheels"><span class="part-num">03</span><span><span class="part-cn">轮毂车轮</span><span class="part-en">WHEELS</span></span><span class="part-arrow">→</span></button>
+            <button class="part-item" data-part="lights"><span class="part-num">04</span><span><span class="part-cn">车灯组</span><span class="part-en">LIGHTING</span></span><span class="part-arrow">→</span></button>
+            <button class="part-item" data-part="carbon"><span class="part-num">05</span><span><span class="part-cn">碳纤维套件</span><span class="part-en">CARBON</span></span><span class="part-arrow">→</span></button>
+            <button class="part-item" data-part="cockpit"><span class="part-num">06</span><span><span class="part-cn">驾驶舱</span><span class="part-en">COCKPIT</span></span><span class="part-arrow">→</span></button>
+          </div>
+        </div>
+        <div class="panel-section">
+          <div class="section-label"><span>视角控制</span><span>CAMERA</span></div>
+          <div class="view-actions">
+            <button class="mini-btn" id="exteriorViewBtn">外观视角</button>
+            <button class="mini-btn" id="cockpitViewBtn">内饰视角</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-left" id="leftCockpit" hidden>
+      <div class="panel-header">
+        <div><div class="panel-eyebrow">COCKPIT</div><div class="panel-title">内饰部件</div></div>
+        <button class="collapse-btn" data-collapse="leftCockpit">收起</button>
+      </div>
+      <div class="panel-body">
+        <div class="part-list">
+          <button class="part-item active" data-part="cockpit"><span class="part-num">01</span><span><span class="part-cn">运动座椅</span><span class="part-en">SEATS</span></span><span class="part-arrow">→</span></button>
+          <button class="part-item" data-part="steering"><span class="part-num">02</span><span><span class="part-cn">方向盘</span><span class="part-en">STEERING</span></span><span class="part-arrow">→</span></button>
+          <button class="part-item" data-part="ambient"><span class="part-num">03</span><span><span class="part-cn">氛围灯</span><span class="part-en">AMBIENT</span></span><span class="part-arrow">→</span></button>
+          <button class="part-item" data-part="interior"><span class="part-num">04</span><span><span class="part-cn">座舱材质</span><span class="part-en">INTERIOR</span></span><span class="part-arrow">→</span></button>
+        </div>
+        <div class="panel-section">
+          <div class="view-actions">
+            <button class="mini-btn" id="backExteriorBtn">返回外观</button>
+            <button class="mini-btn" id="cockpitResetBtn">重置视角</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="rightExterior">
+      <div class="panel-header">
+        <div><div class="panel-eyebrow">SPECIFICATION</div><div class="panel-title">私人定制</div></div>
+        <button class="collapse-btn" data-collapse="rightExterior">收起</button>
+      </div>
+      <div class="panel-body">
+        <div class="panel-section" style="border-top:0;padding-top:13px;">
+          <div class="section-label"><span>车身配色</span><span>PAINT</span></div>
+          <div class="swatch-grid" id="colorSwatches">
+            <button class="swatch" style="--c:#ca1521" data-color="#ca1521"></button>
+            <button class="swatch" style="--c:#111318" data-color="#111318"></button>
+            <button class="swatch active" style="--c:#d8dde3" data-color="#d8dde3"></button>
+            <button class="swatch" style="--c:#eba728" data-color="#eba728"></button>
+            <button class="swatch" style="--c:#2f6b5f" data-color="#2f6b5f"></button>
+            <button class="swatch" style="--c:#175599" data-color="#175599"></button>
+          </div>
+          <label class="custom-color">自定义颜色 <input type="color" id="customColor" value="#d8dde3" /></label>
+        </div>
+        <div class="panel-section">
+          <div class="section-label"><span>车漆材质</span><span>MATERIAL</span></div>
+          <div class="segment" id="materialGroup">
+            <button data-material="metal" class="active">金属漆</button>
+            <button data-material="matte">哑光漆</button>
+            <button data-material="gloss">亮漆</button>
+          </div>
+          <div class="slider-row"><div class="slider-head"><span>金属质感</span><output id="metalValue">72%</output></div><input type="range" id="metalRange" min="0" max="100" value="72" /></div>
+          <div class="slider-row"><div class="slider-head"><span>表面光泽</span><output id="glossValue">68%</output></div><input type="range" id="glossRange" min="0" max="100" value="68" /></div>
+        </div>
+        <div class="panel-section">
+          <div class="switch-row"><span>碳纤维装饰<small>斜纹碳纤维 / 缎黑饰面</small></span><button class="switch" id="carbonSwitch" role="switch" aria-checked="true"><span></span></button></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-label"><span>轮毂设置</span><span>WHEELS</span></div>
+          <div class="segment" id="wheelGroup"><button data-wheel="silver" class="active">银色</button><button data-wheel="black">黑色</button></div>
+          <div class="section-label" style="margin-top:12px;"><span>刹车卡钳</span><span>CALIPERS</span></div>
+          <div class="swatch-grid" id="caliperSwatches" style="grid-template-columns:repeat(4,1fr);">
+            <button class="swatch active" style="--c:#e8b40c" data-caliper="#e8b40c"></button>
+            <button class="swatch" style="--c:#d8443c" data-caliper="#d8443c"></button>
+            <button class="swatch" style="--c:#15181c" data-caliper="#15181c"></button>
+            <button class="swatch" style="--c:#c8ced6" data-caliper="#c8ced6"></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="rightCockpit" hidden>
+      <div class="panel-header">
+        <div><div class="panel-eyebrow">INTERIOR</div><div class="panel-title">内饰定制</div></div>
+        <button class="collapse-btn" data-collapse="rightCockpit">收起</button>
+      </div>
+      <div class="panel-body">
+        <div class="panel-section" style="border-top:0;padding-top:13px;">
+          <div class="section-label"><span>座椅配色</span><span>SEATS</span></div>
+          <div class="swatch-grid" id="seatSwatches">
+            <button class="swatch active" style="--c:#7a1f1f" data-seat="#7a1f1f"></button>
+            <button class="swatch" style="--c:#15181c" data-seat="#15181c"></button>
+            <button class="swatch" style="--c:#d8c7a7" data-seat="#d8c7a7"></button>
+            <button class="swatch" style="--c:#2f5f9e" data-seat="#2f5f9e"></button>
+          </div>
+        </div>
+        <div class="panel-section">
+          <div class="section-label"><span>氛围灯颜色</span><span>AMBIENT</span></div>
+          <div class="swatch-grid" id="ambientSwatches">
+            <button class="swatch" style="--c:#ff8a2a" data-ambient="#ff8a2a"></button>
+            <button class="swatch active" style="--c:#3b82f6" data-ambient="#3b82f6"></button>
+            <button class="swatch" style="--c:#22c55e" data-ambient="#22c55e"></button>
+            <button class="swatch" style="--c:#a855f7" data-ambient="#a855f7"></button>
+            <button class="swatch" style="--c:#ef4444" data-ambient="#ef4444"></button>
+            <button class="swatch" style="--c:#e5e7eb" data-ambient="#e5e7eb"></button>
+          </div>
+          <div class="slider-row"><div class="slider-head"><span>氛围灯亮度</span><output id="ambientValue">72%</output></div><input type="range" id="ambientRange" min="20" max="100" value="72" /></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-label"><span>方向盘材质</span><span>STEERING</span></div>
+          <div class="segment" id="steeringGroup"><button data-steering="leather" class="active">真皮</button><button data-steering="suede">翻毛皮</button><button data-steering="carbon">碳纤维</button></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-label"><span>内饰风格</span><span>STYLE</span></div>
+          <div class="segment" id="styleGroup"><button data-style="sport" class="active">运动</button><button data-style="luxury">豪华</button><button data-style="minimal">极简</button></div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="part-card" id="partCard">
+      <div class="eyebrow" id="partEyebrow">SELECTED PART</div>
+      <h3 id="partTitle">车身漆面</h3>
+      <p id="partDesc"></p>
+      <div class="card-actions">
+        <button class="card-action" id="partActionBtn">调整颜色</button>
+        <button class="card-action ghost" id="partCloseBtn">关闭</button>
+      </div>
+    </section>
+
+    <div class="controlbar">
+      <button class="ctrl-btn primary" id="explodeBtn">一键分解</button>
+      <label class="explode-control">分解距离 <input type="range" id="explodeRange" min="0" max="100" value="0" /><output id="explodeValue">0%</output></label>
+      <span class="divider"></span>
+      <button class="ctrl-btn" id="headlightBtn">前车灯</button>
+      <button class="ctrl-btn" id="taillightBtn">尾灯</button>
+      <span class="divider"></span>
+      <div class="env-segment" id="envGroup" role="group" aria-label="灯光环境"><button data-env="studio" class="active">暗棚</button><button data-env="day">白天</button><button data-env="dusk">黄昏</button><button data-env="night">夜晚</button></div>
+      <button class="ctrl-btn" id="autoBtn">自动环绕</button>
+      <button class="ctrl-btn" id="cinemaBtn">电影模式</button>
+    </div>
+  </main>
+</div>
+
+<!--
+DREAM CAR / Studio edition. User-supplied assets; original model authors and licenses retained.
+Changes: vertex ambient visibility baked into COLOR_0, procedural surface finishes, calibrated studio lighting, brake housing details and camera controls.
+Studio 02: new procedural noir light rig, material and reflection shaders, linear HDR postprocessing, progressive antialiasing and guided garage tour. Vehicle GLBs unchanged from Studio edition.
+Studio 03: user-supplied Studio 02 models adapted with selective Hermite refinement, new radial tires, wheel arches, brakes, hub and optical parts, rear vents and a custom illustrative GT V8 bay. The 458's grille badge was repurposed on its wheel caps and fenders. These models are visual studies, not factory CAD. All original source credits below are retained.
+
+ferrari
+DREAM CAR: 64-direction vertex visibility bake. Original Draco geometry, textures and credits retained.
+
+amg
+Márcio Meireles (https://sketchfab.com/marciomeireles)
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+https://sketchfab.com/3d-models/mercedes-benz-amg-gt-2015-4d9e0a8cf9a844149bf6630da83eb97b
+Mercedes-Benz AMG-GT 2015
+DREAM CAR: 64-direction vertex visibility bake. Original Draco geometry, textures and credits retained.
+
+chevrolet
+Hari (https://sketchfab.com/Hari31)
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+https://sketchfab.com/3d-models/2019-chevrolet-corvette-c8-stingray-790c40ccff6843eab0b7b4bd18421ff8
+2019 Chevrolet Corvette C8 Stingray
+DREAM CAR: 64-direction vertex visibility bake. Original Draco geometry, textures and credits retained.
+
+Three.js r160 / fflate 0.6.9 (Copyright (c) 2020 Arjun Barrett, MIT)
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Draco decoder - Copyright 2016 The Draco Authors. Apache License, Version 2.0.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
+<script>
+(function(){
+var MANIFEST=[{"name":"ferrari.glb","zip":1,"parts":["data/ferrari.glb.0.txt","data/ferrari.glb.1.txt"],"bytes":3619012},{"name":"amg.glb","zip":1,"parts":["data/amg.glb.0.txt","data/amg.glb.1.txt"],"bytes":4028556},{"name":"chevrolet.glb","zip":1,"parts":["data/chevrolet.glb.0.txt","data/chevrolet.glb.1.txt"],"bytes":3529564},{"name":"ferrari.shadow","zip":1,"parts":["data/ferrari.shadow.0.txt"],"bytes":32988},{"name":"amg.shadow","zip":1,"parts":["data/amg.shadow.0.txt"],"bytes":30992},{"name":"chevrolet.shadow","zip":1,"parts":["data/chevrolet.shadow.0.txt"],"bytes":31616},{"name":"studio_env.hdr","zip":1,"parts":["data/studio_env.hdr.0.txt"],"bytes":1336860},{"name":"noir.hdr","zip":1,"parts":["data/noir.hdr.0.txt"],"bytes":815800},{"name":"draco_wasm_wrapper.js","zip":0,"parts":["data/draco_wasm_wrapper.js.0.txt"],"bytes":77944},{"name":"draco_decoder.wasm","zip":0,"parts":["data/draco_decoder.wasm.0.txt"],"bytes":256560}];
+var total=MANIFEST.reduce(function(a,m){return a+m.bytes},0),done=0;
+function ui(){var p=Math.min(99,Math.round(done/total*100));
+  var bar=document.getElementById('progressBar');if(bar)bar.style.width=p+'%';
+  var t=document.getElementById('loadingText');if(t)t.textContent='正在下载模型资源 '+p+'% · '+(done/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB';}
+function fail(e){var s=document.querySelector('.spinner');if(s)s.hidden=true;
+  document.getElementById('loadingTitle').textContent='资源下载失败';
+  document.getElementById('loadingText').textContent='请检查网络后刷新重试';
+  var b=document.getElementById('retry');b.hidden=false;b.onclick=function(){location.reload()};}
+async function fetchPart(url){
+  var r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+  if(!r.body||!r.body.getReader){var t=await r.text();done+=t.length;ui();return t;}
+  var reader=r.body.getReader(),dec=new TextDecoder(),out='';
+  for(;;){var c=await reader.read();if(c.done)break;done+=c.value.length;out+=dec.decode(c.value,{stream:true});ui();}
+  return out+dec.decode();
+}
+(async function(){
+  try{
+    ui();
+    for(var m of MANIFEST){
+      var parts=await Promise.all(m.parts.map(fetchPart));
+      var node=document.createElement('script');
+      node.type='application/octet-stream';node.id='file-'+m.name;
+      if(m.zip)node.dataset.zip='1';
+      node.textContent=parts.join('');
+      document.body.appendChild(node);
+    }
+    var bar=document.getElementById('progressBar');if(bar)bar.style.width='100%';
+    var s=document.createElement('script');s.src='app.js';
+    s.onerror=fail;document.body.appendChild(s);
+  }catch(e){console.error(e);fail(e);}
+})();
+})();
+</script>
+</body>
+</html>
