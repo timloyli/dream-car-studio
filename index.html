@@ -262,29 +262,6 @@ button[hidden],.spinner[hidden]{display:none}
 
 .spec-torque{display:none}
 
-/* 24-car picker */
-.garage{max-width:min(920px,calc(100vw - 24px));overflow-x:auto;scrollbar-width:none}
-.garage::-webkit-scrollbar{display:none}
-.garage-btn{flex:0 0 auto}
-.garage-all .garage-name{color:#ffb46c}
-#picker{position:absolute;inset:0;z-index:28;background:rgba(4,6,9,.72);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px}
-#picker[hidden]{display:none}
-.picker-box{width:min(880px,100%);max-height:calc(100dvh - 110px);display:flex;flex-direction:column;background:rgba(13,16,21,.96);border:1px solid var(--line);border-radius:18px;padding:18px}
-.picker-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
-.picker-title{font-size:19px;font-weight:900;letter-spacing:.06em}
-.picker-sub{color:#8f9bad;font-size:10px;letter-spacing:.24em;margin-top:4px}
-#pickerClose{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;color:#dfe6ee;cursor:pointer}
-#pickerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;overflow-y:auto;padding-right:2px}
-.picker-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 13px 11px;border-radius:13px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);cursor:pointer;text-align:left;transition:.16s}
-.picker-card:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
-.picker-card.active{border-color:rgba(255,154,61,.6);background:linear-gradient(160deg,rgba(255,138,42,.22),rgba(255,138,42,.05))}
-.picker-dot{width:22px;height:8px;border-radius:99px;margin-bottom:5px;box-shadow:inset 0 1px 0 #ffffff55}
-.picker-name{font-size:13px;font-weight:800;color:#eef2f7}
-.picker-en{font-size:8px;letter-spacing:.12em;color:#7d8898}
-.picker-credits{margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);color:#77828f;font-size:10px;line-height:1.7;max-height:74px;overflow-y:auto}
-.picker-credits a{color:#a8b4c2}
-@media(max-width:690px){#pickerGrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.picker-box{padding:14px;max-height:calc(100dvh - 130px)}}
-
   </style>
 </head>
 <body>
@@ -338,13 +315,6 @@ button[hidden],.spinner[hidden]{display:none}
       <button id="tourBtn" type="button" title="播放车库巡展"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1L15 8L3 15Z"/></svg>巡展</button>
     </div>
     <div class="gesture-hint">拖动旋转 · 双指或滚轮缩放</div>
-    <div id="picker" hidden>
-      <div class="picker-box">
-        <div class="picker-head"><div><div class="picker-title">全部车型 · 23</div><div class="picker-sub">DREAM CAR 精工车库</div></div><button id="pickerClose" aria-label="关闭">✕</button></div>
-        <div id="pickerGrid"></div>
-        <div class="picker-credits" id="pickerCredits"></div>
-      </div>
-    </div>
     <button id="exitCinema" class="ctrl-btn">退出电影模式</button>
     <div id="tourControls" hidden>
       <span id="tourTitle"></span><button type="button" id="pauseTour">暂停</button><button type="button" id="nextShot">下一镜</button>
@@ -758,7 +728,7 @@ Draco decoder - Copyright 2016 The Draco Authors. Apache License, Version 2.0.
 -->
 <script>
 (function(){
-var MANIFEST=[{"name":"amg.glb","zip":1,"parts":["data/amg.glb.0.txt","data/amg.glb.1.txt"],"bytes":4028556},{"name":"amg.shadow","zip":1,"parts":["data/amg.shadow.0.txt"],"bytes":30992},{"name":"bmw-m4.glb","zip":1,"parts":["data/bmw-m4.glb.0.txt"],"bytes":2105992},{"name":"chevrolet.glb","zip":1,"parts":["data/chevrolet.glb.0.txt","data/chevrolet.glb.1.txt"],"bytes":3529564},{"name":"chevrolet.shadow","zip":1,"parts":["data/chevrolet.shadow.0.txt"],"bytes":31616},{"name":"dodge-challenger-rt.glb","zip":1,"parts":["data/dodge-challenger-rt.glb.0.txt"],"bytes":1173220},{"name":"draco_decoder.wasm","zip":0,"parts":["data/draco_decoder.wasm.0.txt"],"bytes":256560},{"name":"draco_wasm_wrapper.js","zip":0,"parts":["data/draco_wasm_wrapper.js.0.txt"],"bytes":77944},{"name":"ferrari-f40.glb","zip":1,"parts":["data/ferrari-f40.glb.0.txt"],"bytes":1054448},{"name":"ferrari.glb","zip":1,"parts":["data/ferrari.glb.0.txt","data/ferrari.glb.1.txt"],"bytes":3619012},{"name":"ferrari.shadow","zip":1,"parts":["data/ferrari.shadow.0.txt"],"bytes":32988},{"name":"ford-mustang-shelby-gt500.glb","zip":1,"parts":["data/ford-mustang-shelby-gt500.glb.0.txt"],"bytes":1681556},{"name":"honda-nsx-1990.glb","zip":1,"parts":["data/honda-nsx-1990.glb.0.txt"],"bytes":616164},{"name":"hyundai-tucson-2015.glb","zip":1,"parts":["data/hyundai-tucson-2015.glb.0.txt"],"bytes":154732},{"name":"jeep-grand-cherokee.glb","zip":1,"parts":["data/jeep-grand-cherokee.glb.0.txt"],"bytes":1400432},{"name":"koenigsegg-gemera.glb","zip":1,"parts":["data/koenigsegg-gemera.glb.0.txt"],"bytes":867564},{"name":"lamborghini-revuelto.glb","zip":1,"parts":["data/lamborghini-revuelto.glb.0.txt"],"bytes":847776},{"name":"land-rover-defender-110.glb","zip":1,"parts":["data/land-rover-defender-110.glb.0.txt","data/land-rover-defender-110.glb.1.txt"],"bytes":3806336},{"name":"mazda-rx7-fd.glb","zip":1,"parts":["data/mazda-rx7-fd.glb.0.txt"],"bytes":697512},{"name":"mclaren-senna.glb","zip":1,"parts":["data/mclaren-senna.glb.0.txt"],"bytes":1671320},{"name":"mercedes-g63.glb","zip":1,"parts":["data/mercedes-g63.glb.0.txt","data/mercedes-g63.glb.1.txt"],"bytes":3553328},{"name":"mini-cooper-s.glb","zip":1,"parts":["data/mini-cooper-s.glb.0.txt"],"bytes":1146940},{"name":"mitsubishi-lancer-evolution-ix.glb","zip":1,"parts":["data/mitsubishi-lancer-evolution-ix.glb.0.txt"],"bytes":69376},{"name":"nissan-gt-r-r35.glb","zip":1,"parts":["data/nissan-gt-r-r35.glb.0.txt"],"bytes":2468932},{"name":"noir.hdr","zip":1,"parts":["data/noir.hdr.0.txt"],"bytes":815800},{"name":"porsche-911-gt3.glb","zip":1,"parts":["data/porsche-911-gt3.glb.0.txt"],"bytes":995712},{"name":"studio_env.hdr","zip":1,"parts":["data/studio_env.hdr.0.txt"],"bytes":1336860},{"name":"tesla-model-3.glb","zip":1,"parts":["data/tesla-model-3.glb.0.txt"],"bytes":1063040},{"name":"toyota-ae86-trueno.glb","zip":1,"parts":["data/toyota-ae86-trueno.glb.0.txt"],"bytes":133040},{"name":"toyota-supra-mk4.glb","zip":1,"parts":["data/toyota-supra-mk4.glb.0.txt"],"bytes":1615444}];
+var MANIFEST=[{"name":"amg.glb","zip":1,"parts":["data/amg.glb.0.txt","data/amg.glb.1.txt"],"bytes":4028556},{"name":"amg.shadow","zip":1,"parts":["data/amg.shadow.0.txt"],"bytes":30992},{"name":"chevrolet.glb","zip":1,"parts":["data/chevrolet.glb.0.txt","data/chevrolet.glb.1.txt"],"bytes":3529564},{"name":"chevrolet.shadow","zip":1,"parts":["data/chevrolet.shadow.0.txt"],"bytes":31616},{"name":"draco_decoder.wasm","zip":0,"parts":["data/draco_decoder.wasm.0.txt"],"bytes":256560},{"name":"draco_wasm_wrapper.js","zip":0,"parts":["data/draco_wasm_wrapper.js.0.txt"],"bytes":77944},{"name":"ferrari.glb","zip":1,"parts":["data/ferrari.glb.0.txt","data/ferrari.glb.1.txt"],"bytes":3619012},{"name":"ferrari.shadow","zip":1,"parts":["data/ferrari.shadow.0.txt"],"bytes":32988},{"name":"noir.hdr","zip":1,"parts":["data/noir.hdr.0.txt"],"bytes":815800},{"name":"studio_env.hdr","zip":1,"parts":["data/studio_env.hdr.0.txt"],"bytes":1336860}];
 var total=MANIFEST.reduce(function(a,m){return a+m.bytes},0),done=0;
 function ui(){var p=Math.min(99,Math.round(done/total*100));
   var bar=document.getElementById('progressBar');if(bar)bar.style.width=p+'%';
@@ -788,7 +758,7 @@ window.ensureAsset=async function(name,onp){
   node.textContent=parts.join('');
   document.body.appendChild(node);
 };
-var CORE=['ferrari.glb','ferrari.shadow','studio_env.hdr','noir.hdr','draco_wasm_wrapper.js','draco_decoder.wasm'];
+var CORE=MANIFEST.map(function(m){return m.name;});
 total=MANIFEST.filter(function(m){return CORE.indexOf(m.name)>=0;}).reduce(function(a,m){return a+m.bytes},0);
 (async function(){
   try{
